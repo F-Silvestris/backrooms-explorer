@@ -1,4 +1,4 @@
-importScripts('kernel.js','stream.js');
+importScripts('kernel.js?v=82','stream.js');
 let scene,point,pending=[],ready=new Set(),running=false,epoch=0;
 const report=e=>postMessage({error:String(e.message||e),epoch});
 onmessage=({data:m})=>{

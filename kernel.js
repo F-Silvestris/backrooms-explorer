@@ -1787,7 +1787,7 @@ function cropL5(r,parts,L5Field){
   return scene;
 }
 function l6Catalog(seed,limit){
- const geo=World.generator(seed,16),cache=new Map();
+ const geo=World.generator(seed,16),cache=new Map(),shadowCache=new Map();
  const stats={queries:0,raw:0,meshes:0,hits:0,peak:0,evicted:0};
  function query(x,z,R){
   stats.queries++;
@@ -1799,7 +1799,15 @@ function l6Catalog(seed,limit){
   else{
    const q=BR190Shared.unmeshed(seed,id),r=q.r;
    stats.raw++;
-   e={q,bounds:[r.x,r.z,r.X,r.Z],origin:[r.x,0,r.z],s:L5Field.surface(q),encoded:null};
+   const s=L5Field.surface(q);
+   if(shadowCache.size>=limit*4)shadowCache.delete(shadowCache.keys().next().value);
+   shadowCache.set(id,s);
+   // Keep only the axes used to reconstruct each tile. The original planning
+   // tiles contain edge tables, old geometry and intermediate light grids.
+   const tiles=q.base.tiles.map(({origin,nx,nz,x,z})=>({origin,nx,nz,x,z}));
+   const rect={x:r.x,z:r.z,X:r.X,Z:r.Z,id:r.id,type:r.type};
+   const {faces,boxes,lamps}=q.g;
+   e={q:{r:rect,p:q.p,base:{tiles},g:{faces,boxes,lamps}},bounds:[r.x,r.z,r.X,r.Z],origin:[r.x,0,r.z],s,encoded:null};
    if(cache.size>=limit){cache.delete(cache.keys().next().value);stats.evicted++}
   }
   cache.set(id,e);stats.peak=Math.max(stats.peak,cache.size);return e
@@ -1818,11 +1826,12 @@ function l6Catalog(seed,limit){
     });
     stats.meshes++;
     e.encoded={id,origin:e.origin,batches,boxes:g.boxes};
+    e.q.base=null;e.q.g={boxes:g.boxes};
     return null
    }
    while(cursor<ids.length){
     const key=ids[cursor++],cold=!cache.has(key);
-    parts.push(get(key).s);
+    parts.push(shadowCache.get(key)||get(key).s);
     if(cold)return null
    }
    return {...e.encoded,scene:cropL5(e,parts,L5Field)}

@@ -1,6 +1,6 @@
 async function createRenderer(canvas){
  const g=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,preserveDrawingBuffer:false});
- if(!g)throw Error('WebGL 2 を利用できません。旧版をお試しください。');
+ if(!g)return cpuRenderer(canvas);
  const p=g.createProgram();
  function shader(type,src){
   const s=g.createShader(type);g.shaderSource(s,'#version 300 es\nprecision highp float;\n'+src);g.compileShader(s);

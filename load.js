@@ -34,13 +34,15 @@ function tracks(world,n){
 }
 function measure(n,notify){
  const now=()=>performance.now(),prep=now(),routes=tracks(streamWorld(7081,128),n);
- const w=streamWorld(7081,n*72),start=now();
+ const w=streamWorld(7081,Math.min(320,n*72)),start=now();
  const pool=new Map(),stats={n,routeMs:Math.round(start-prep),initial:0,peak:0,regions:0,patches:0,peakBytes:0,misses:0,lateFrames:0,maxMs:0,maxStepMs:0,overL7:0,maxBoxes:0,maxBatches:0};
  let total=0,work=0,current=0;
  for(let tick=0;tick<=80;tick++){
   if(tick)work=Math.max(work,tick*250);
   const s=now(),players=routes.map(p=>({x:p.x+tick*.5,z:p.z,dx:1,dz:0}));
   const demand=w.demand(players),wanted=new Set(demand.map(v=>v.id));
+  // The cold start has no deadlines. Keep neighbouring regions together.
+  if(!tick)demand.sort((a,b)=>a.id.localeCompare(b.id));
   let late=false;
   for(const a of demand){
    let q=pool.get(a.id);

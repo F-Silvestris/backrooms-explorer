@@ -26,7 +26,7 @@ function start(type=-1,test=false){
  if(type===7){seed=Math.floor(Math.random()*2147483646)+1;type=0}
  if(type<0||type===6||type===8)seed=7081;
  const target=type===6?{x:35.989,z:53.185,y:0,yaw:Math.PI,pitch:-.14}:type<0||type===8?home:null;
- started=performance.now();worker=new Worker('worker.js');
+ started=performance.now();worker=new Worker('worker.js?v=82');
  worker.onerror=e=>error(e);
  worker.onmessage=({data:m})=>{
   if(m.epoch!==epoch)return;
@@ -202,7 +202,7 @@ function stopBench(){
 $('bench').onclick=()=>{
  if(benchmark){stopBench();return}
  $text('bench','計測を中断');$text('answer','25本の歩行経路を探索中…');
- const b=benchmark=new Worker('bench.js');
+ const b=benchmark=new Worker('bench.js?v=82');
  b.onerror=e=>{stopBench();$text('answer','計測中にエラーが発生しました。')};
  b.onmessage=({data:m})=>{
   if(benchmark!==b)return;
@@ -215,4 +215,4 @@ $('bench').onclick=()=>{
  b.postMessage(25)
 };
 setTimeout(()=>{if(!ready)$('old').hidden=false},9000);
-createRenderer(canvas).then(r=>{renderer=r;start();requestAnimationFrame(frame)}).catch(error);
+createRenderer(canvas).then(r=>{renderer=r;if(r.cpu){document.querySelector('.brand small').textContent='L8 · CPU 描画';quality=720}start();requestAnimationFrame(frame)}).catch(error);
